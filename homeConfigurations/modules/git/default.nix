@@ -4,7 +4,7 @@
 	programs.git = {
 		enable = true;
 		package = pkgs.gitFull;
-		extraConfig = {
+		settings = {
 			user = rec {
 				email = "rharikrishnan95@gmail.com";
 				signingkey = email;

@@ -4,36 +4,50 @@ on:
   schedule:
     - cron: '0 0 * * 0' # runs weekly on Sunday at 00:00
 
+concurrency:
+  group: update-flake-lock
+
 jobs:
   lockfile:
+    if: github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v2
-      - name: Install Nix
-        uses: DeterminateSystems/nix-installer-action@main
-      - name: Update flake.lock
-        id: update
-        uses: DeterminateSystems/update-flake-lock@main
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          pr-title: "Update flake.lock" # Title of PR to be created
-          pr-labels: |                  # Labels to be set on the PR
+          ref: master
+          persist-credentials: false
+      - name: Install Nix
+        uses: cachix/install-nix-action@19effe9fe722874e6d46dd7182e4b8b7a43c4a99 # v31.10.0
+        with:
+          extra_nix_config: "experimental-features = nix-command flakes"
+      - name: Update flake.lock
+        run: nix flake update
+      - name: Check updated flake.lock
+        run: nix flake check --no-update-lock-file
+      - name: Create or update lockfile PR
+        id: update
+        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
+        with:
+          branch: update_flake_lock_action
+          delete-branch: true
+          add-paths: flake.lock
+          commit-message: "flake.lock: Update"
+          title: "Update flake.lock"
+          body: "The scheduled update workflow ran `nix flake check` on this lockfile before opening or updating this PR. GitHub may require approval to run the separate PR workflow."
+          labels: |
             dependencies
             automated
-      - name: Run nix flake check
-        run: nix flake check
-      - name: Automatically merge PR
-        if: success()
-        uses: "pascalgn/automerge-action@main"
+      - name: Merge validated lockfile PR
+        if: steps.update.outputs.pull-request-number != ''
         env:
-          GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}"
-          MERGE_LABELS: "dependencies,automated"
-          MERGE_METHOD: "rebase"
-          MERGE_COMMIT_MESSAGE: "pull-request-title"
-          MERGE_RETRIES: "6"
-          MERGE_RETRY_SLEEP: "10000"
-          MERGE_DELETE_BRANCH: true
-          PULL_REQUEST: ${{ steps.update.outputs.pull-request-number }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.update.outputs.pull-request-number }}
+          PR_HEAD_SHA: ${{ steps.update.outputs.pull-request-head-sha }}
+        run: |
+          : "${PR_HEAD_SHA:?Missing lockfile PR head SHA}"
+          gh pr merge "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" \
+            --rebase --delete-branch --match-head-commit "$PR_HEAD_SHA"
