@@ -39,8 +39,9 @@ local providers, rule_order = {}, {}
 local monitors, clock, current_workspace, focused_monitor = {}, 0, nil, nil
 local dpms = false
 local focus_calls, group_changes, displace_on_group = 0, 0, false
-local function workspace(id)
-    local ws = { id = id, name = tostring(id), config_name = tostring(id), special = false }
+local function workspace(id, address, special)
+    address = address or tostring(id)
+    local ws = { id = id, name = address, addressable_name = address, special = special or false }
     function ws:get_groups()
         local result, seen = {}, {}
         for _, w in ipairs(windows) do
@@ -54,6 +55,7 @@ local function workspace(id)
     return ws
 end
 local one, two = workspace(1), workspace(2)
+local destinations = { ["1"] = one, ["2"] = two }
 local function window(id, ws, floating)
     local w = { stable_id = id, workspace = ws, floating = floating or false, mapped = true, title = "Window " .. id }
     windows[#windows + 1] = w
@@ -97,6 +99,8 @@ hl = {
     exec_cmd = function() end,
     monitor = function() end,
     workspace_rule = function(rule)
+        assert(type(rule.workspace) == "string" and rule.workspace ~= "" and rule.workspace ~= "nil",
+            "workspace rules require a selector string")
         if not rules[rule.workspace] then rule_order[#rule_order + 1] = rule.workspace end
         rules[rule.workspace] = rule.layout
     end,
@@ -132,7 +136,8 @@ function hl.dispatch(dsp)
     elseif dsp.op == "move" then
         -- Model the native behavior: a move carries the group unless detached first.
         local members = w.group and w.group.windows or { w }
-        for _, member in ipairs(members) do member.workspace = args.workspace == "2" and two or one end
+        local destination = assert(destinations[args.workspace], "unknown move destination")
+        for _, member in ipairs(members) do member.workspace = destination end
     elseif dsp.op == "float" then
         if args.action == "enable" then w.floating = true
         elseif args.action == "disable" then w.floating = false
@@ -160,6 +165,7 @@ local function advance(ms)
 end
 local D = require("desktop")
 D.layout_set("monocle")
+assert(rules["1"] == "monocle", "0.57 layout changes must use the workspace address")
 assert(not a.group and not b.group and not c.group and not dialog.group)
 assert(active == b and not providers.tabbed, "Monocle must use native visibility without native groups")
 flush()
@@ -340,8 +346,8 @@ D.layout_set("grid"); D.layout_cycle(); assert(D.mode() == "monocle")
 D.layout_cycle(); assert(D.mode() == "scrolling")
 D.layout_cycle(); assert(D.mode() == "grid")
 
--- Scratchpad IDs are internal IDs, not workspace rule selectors. Hyprland
--- interprets negative numeric rule selectors as relative offsets, clamped to 1.
+-- Hyprland 0.56 exposes config_name and internal negative IDs. Passing those
+-- IDs as rule selectors would instead apply relative offsets, clamped to 1.
 local function applied_layout(ws)
     local layout = "lua:grid"
     for _, target in ipairs(rule_order) do
@@ -352,9 +358,11 @@ local function applied_layout(ws)
     return layout
 end
 local scratch = workspace(-98)
+scratch.addressable_name = nil
 scratch.name, scratch.config_name, scratch.special = "special:magic", "special:magic", true
 local scratch_window = window(90, scratch)
 local named = workspace(-1337)
+named.addressable_name = nil
 named.name, named.config_name = "notes", "name:notes"
 D.modes["1"], D.modes["-98"], D.modes["-1337"] = "monocle", "grid", "scrolling"
 D.modes["-99"], D.modes["7"] = "grid", "scrolling" -- closed scratchpad and empty numbered tag
@@ -376,6 +384,46 @@ D.layout_set("monocle"); advance(20)
 events["config.reloaded"](); advance(100)
 assert(applied_layout(scratch) == "monocle" and applied_layout(one) == "monocle",
     "scratchpad Monocle must survive reload without changing tag 1")
+
+-- In 0.57 both kinds have nil IDs. Exercise a real state round trip, not
+-- just reapplying the rules from the controller's in-memory tables.
+local special = workspace(nil, "special:tools", true)
+local notes = workspace(nil, "work notes")
+notes.name = "Notes"
+local tools_window, notes_window = window(91, special), window(92, notes)
+window(93, special)
+local last_tool = window(94, special)
+monitors = { { name = "DP-1", active_workspace = notes, active_special_workspace = special } }
+active = tools_window
+D.layout_set("monocle"); D.grid_ratio_set(0.7); advance(30)
+D.swap_step(1) -- 93, 91, 94 instead of creation order
+active = notes_window
+D.layout_set("scrolling"); D.grid_ratio_set(1.8); advance(30)
+assert(rules["special:tools"] == "monocle" and rules["name:work notes"] == "scrolling")
+assert(D.mode(special) == "monocle" and D.mode(notes) == "scrolling")
+local snapshot = assert(io.open(state_path)):read("*a")
+assert(snapshot:match("panel DP%-1 %S+ monocle 0%.70") and snapshot:match("panel %* %S+ scrolling 1%.80"),
+    "workspace names must not split panel fields")
+local stale = assert(io.open(state_path, "a"))
+stale:write("mode nil grid\nmode -99 grid\nmode 7 scrolling\n"); stale:close()
+package.loaded.desktop = nil; events, rules, rule_order = {}, {}, {}; D = require("desktop")
+assert(D.grid_ratio(special) == 0.7 and D.grid_ratio(notes) == 1.8)
+assert(not D.modes["nil"], "discard ambiguous workspace state from the broken controller")
+events["config.reloaded"](); advance(100)
+assert(rules["special:tools"] == "monocle" and rules["name:work notes"] == "scrolling",
+    "named and special workspace layouts must survive reload independently")
+assert(rules["1"] == "monocle" and rules["7"] == "scrolling" and not rules["-99"])
+assert(D.workspace_selector(notes) == "name:work notes", "host extensions need the address, not the display name")
+active = tools_window
+D.focus_step(1)
+assert(active == last_tool, "scratchpad tab order must survive reload independently of the named workspace")
+destinations["name:work notes"] = notes
+active = a
+D.monitor_focus("DP-1", true)
+assert(a.workspace == notes, "monitor moves must target named workspaces by address")
+active = a
+D.move("1"); advance(30)
+
 active = a
 D.layout_set("grid"); advance(20)
 monitors = {}

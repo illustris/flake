@@ -2,9 +2,8 @@
 
 The flake exports `homeManagerModules.hyprland` and `nixosModules.hyprland`.
 The `dailyDriver` Home Manager profile already imports the home module; do not
-import it a second time when using that profile. Both modules require the
-Hyprland 0.56 native Lua configuration supported by the pinned nixpkgs and
-Home Manager revisions.
+import it a second time when using that profile. Both modules require native
+Lua configuration (Hyprland 0.56 or newer).
 
 The NixOS module enables Hyprland with UWSM, the lock-screen PAM service,
 Bluetooth/removable-storage support, and Hyprland screen-sharing with KDE file
@@ -123,9 +122,10 @@ before suspend. Launch Hyprland from the display manager's UWSM session or with
 `uwsm start -e -D Hyprland hyprland.desktop` from a TTY.
 
 Grid follows XMonad GridVariants with a default width/height target of 1.20.
-Its per-workspace ratio is adjustable from 0.25 to 4.00 in 0.10 steps. Layouts,
-order, ratios and extension flags survive reloads in the same compositor session
-as plain data under `$XDG_RUNTIME_DIR`. Fresh sessions start in Grid.
+Its per-workspace ratio is adjustable from 0.25 to 4.00 in 0.10 steps. Numbered
+workspaces, named workspaces and scratchpads keep separate layouts, window order
+and ratios across config reloads. This state and extension flags are stored as
+plain data under `$XDG_RUNTIME_DIR`. Fresh sessions start in Grid.
 
 Monocle uses native window hiding and shows its ordered tabs in the bottom bar.
 The separate Tabs layout and Super+T binding are removed; saved Tabs workspaces

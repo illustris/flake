@@ -20,13 +20,31 @@ local function later(ms, fn)
     timers[timer] = true
 end
 
-local function key(ws) return tostring(ws.id) end
+local function selector(ws)
+    local address = ws.addressable_name
+    if not address then return ws.config_name end -- Hyprland 0.56
+    -- 0.57 already prefixes special addresses, but not regular named ones.
+    if not ws.id and not ws.special then return "name:" .. address end
+    return address
+end
+
+local function hex(text)
+    return (text:gsub(".", function(c) return string.format("%02x", c:byte()) end))
+end
+
+local function key(ws)
+    local id = ws.id
+    if id then return tostring(id) end
+    -- Keep arbitrary workspace names in a single field of the state/panel protocol.
+    local target = selector(ws)
+    return target and "@" .. hex(target)
+end
+
 local function wid(w) return tostring(w.stable_id) end
 local function dispatch(action) return hl.dispatch(action) end
 local function active_workspace()
     return hl.get_active_special_workspace() or hl.get_active_workspace()
 end
-local function selector(ws) return ws.config_name end
 
 local function save()
     local f = io.open(state_path .. ".tmp", "w")
@@ -42,9 +60,9 @@ local function save()
             f:write("panel ", output, " ", key(ws), " ", D.mode(ws), " ", string.format("%.2f", D.grid_ratio(ws)), "\n")
             if D.mode(ws) == "monocle" then
                 for _, w in ipairs(tiled(ws)) do
-                    -- Hex keeps arbitrary UTF-8 titles, whitespace and newlines out of the protocol.
+                    -- Titles, like workspace names, may contain whitespace and newlines.
                     local title = (w.title ~= "" and w.title or w.class) or "Window"
-                    local encoded = title:gsub(".", function(c) return string.format("%02x", c:byte()) end)
+                    local encoded = hex(title)
                     local selected = not w.hidden and w.accepts_input ~= false
                     f:write("tab ", output, " ", wid(w), " ", selected and "1" or "0", " ", encoded, "\n")
                 end
@@ -63,16 +81,18 @@ end
 local f = io.open(state_path, "r")
 if f then
     for line in f:lines() do
-        local id, mode = line:match("^mode (%-?%d+) (%a+)$")
-        if mode == "tabbed" then mode = "monocle" end -- migrate the old separate Tabs layout
-        if id and layouts[mode] then D.modes[id] = mode end
-        local rid, ratio = line:match("^ratio (%-?%d+) ([%d.]+)$")
-        ratio = tonumber(ratio)
-        if rid and ratio and ratio >= 0.25 and ratio <= 4 then D.ratios[rid] = ratio end
-        local oid, order = line:match("^order (%-?%d+) ([%d,]+)$")
-        if oid then
-            D.orders[oid] = {}
-            for item in order:gmatch("%d+") do table.insert(D.orders[oid], item) end
+        local kind, id, value = line:match("^(%a+) (%S+) (%S+)$")
+        if id and (id:match("^%-?%d+$") or id:match("^@%x+$")) then
+            if kind == "mode" then
+                if value == "tabbed" then value = "monocle" end -- migrate the old separate Tabs layout
+                if layouts[value] then D.modes[id] = value end
+            elseif kind == "ratio" then
+                local ratio = tonumber(value)
+                if ratio and ratio >= 0.25 and ratio <= 4 then D.ratios[id] = ratio end
+            elseif kind == "order" and value:match("^[%d,]+$") then
+                D.orders[id] = {}
+                for item in value:gmatch("%d+") do table.insert(D.orders[id], item) end
+            end
         end
         local name, enabled = line:match("^flag ([%w_-]+) ([01])$")
         -- Read the previous host-specific flag format during migration.
@@ -159,16 +179,17 @@ function D.layout_set(mode)
     local ws = active_workspace()
     if not ws then return end
     local active = hl.get_active_window()
-    local order = D.orders[key(ws)]
-    D.modes[key(ws)] = mode
+    local id, target = key(ws), selector(ws)
+    local order = D.orders[id]
+    D.modes[id] = mode
     busy = true
     dissolve(ws)
-    D.orders[key(ws)] = order
-    hl.workspace_rule({ workspace = selector(ws), layout = layouts[mode] })
+    D.orders[id] = order
+    hl.workspace_rule({ workspace = target, layout = layouts[mode] })
     busy = false
     save()
     local function finish()
-        if D.mode(ws) ~= mode then return end
+        if selector(ws) ~= target or D.modes[id] ~= mode then return end
         local windows = tiled(ws)
         local layout = windows[1] and windows[1].layout
         if layout and layout.name and layout.name ~= layouts[mode] then later(15, finish); return end
@@ -226,7 +247,7 @@ end
 function D.scratchpad()
     dispatch(hl.dsp.workspace.toggle_special("magic"))
     local ws = hl.get_active_special_workspace()
-    if ws and ws.name == "special:magic" then
+    if ws and selector(ws) == "special:magic" then
         local windows = hl.get_windows({ workspace = ws, mapped = true })
         if #windows > 0 then dispatch(hl.dsp.focus({ window = windows[1] })) end
     end
@@ -378,12 +399,12 @@ hl.layout.register("grid", {
     end,
     layout_msg = function(_, msg) return msg == "reorder" end,
 })
-function D.monitor_focus(selector, move)
-    local monitor = hl.get_monitor(selector)
+function D.monitor_focus(monitor_selector, move)
+    local monitor = hl.get_monitor(monitor_selector)
     if not monitor then return end
     if move then
         local ws = hl.get_active_workspace(monitor)
-        if ws then D.move(tostring(ws.id)) end
+        if ws then D.move(selector(ws)) end
     else dispatch(hl.dsp.focus({ monitor = monitor.name })) end
 end
 
@@ -393,17 +414,15 @@ function D.wake()
 end
 
 local function restore()
-    local workspaces = {}
+    local targets = {}
     for _, ws in ipairs(hl.get_workspaces()) do
         dissolve(ws)
-        workspaces[key(ws)] = ws
+        targets[key(ws)] = selector(ws)
     end
     for id, mode in pairs(D.modes) do
-        -- Negative IDs identify special/named workspaces internally, but rule
-        -- selectors parse them as relative offsets and can match tag 1 instead.
-        -- Closed numbered tags still need rules for when they are recreated.
-        local ws = workspaces[id]
-        local target = ws and selector(ws) or (tonumber(id) > 0 and id)
+        -- Only numbered tags can be restored without a live workspace. Never
+        -- pass encoded state keys or legacy negative IDs as rule selectors.
+        local target = targets[id] or id:match("^[1-9]%d*$")
         if target then hl.workspace_rule({ workspace = target, layout = layouts[mode] }) end
     end
     if D.on_restore then D.on_restore() end
