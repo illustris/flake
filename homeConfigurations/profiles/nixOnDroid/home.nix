@@ -1,7 +1,8 @@
+{...}@inputs:
 { pkgs, ... }: {
 	imports = [
 		../../modules/bash
-		../../modules/emacs
+		(import ../../modules/emacs inputs)
 		../../modules/git
 		../../modules/gpg-agent
 	];

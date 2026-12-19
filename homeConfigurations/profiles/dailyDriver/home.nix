@@ -11,7 +11,7 @@
 		../../modules/chromium
 		../../modules/claude-code
 		../../modules/dailyDriverUtils
-		../../modules/emacs
+		(import ../../modules/emacs inputs)
 		(import ../../modules/firefox inputs)
 		# (import ../../modules/mangowc inputs)
 		../../modules/git

@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "bend-mode": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795681062,
+        "narHash": "sha256-ObHZpA/1rbp8jrrMEk6jNuJgdFzBI9QdvH8J30eKRv8=",
+        "owner": "davidawad",
+        "repo": "bend-mode.el",
+        "rev": "d1dc4ec6ca9e2702c40472e8d1a46c35bd1513ab",
+        "type": "github"
+      },
+      "original": {
+        "owner": "davidawad",
+        "repo": "bend-mode.el",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -60,6 +76,7 @@
     },
     "root": {
       "inputs": {
+        "bend-mode": "bend-mode",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
         "nixpkgs": "nixpkgs"
