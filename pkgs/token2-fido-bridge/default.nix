@@ -1,15 +1,8 @@
-{ lib, stdenv, fetchFromGitHub, cmake, pkg-config, pcsclite }:
+{ lib, stdenv, src, version, cmake, pkg-config, pcsclite }:
 
 stdenv.mkDerivation {
 	pname = "token2-fido-bridge";
-	version = "0.1.4";
-
-	src = fetchFromGitHub {
-		owner = "token2";
-		repo = "token2-fido-bridge";
-		rev = "408cf5419d80047147103cd6de85c204f23d6557";
-		hash = "sha256-1Csl1bU5vdzNFbJKEXfAG3BVGhaPbZBvdoGDQ477omc=";
-	};
+	inherit src version;
 
 	patches = [ ./u2f-extended-apdu.patch ];
 

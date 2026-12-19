@@ -1,17 +1,9 @@
-{ stdenv, lib, fetchFromGitHub, flex, bison, iverilog ? null, verilog ? null, ... }:
+{ stdenv, lib, src, version, flex, bison, iverilog ? null, verilog ? null, ... }:
 with lib;
 assert iverilog != null || verilog != null;
 stdenv.mkDerivation rec {
 	name = "vnd2vl";
-
-	version = "2018-09-01";
-
-	src = fetchFromGitHub {
-		owner = "ldoolitt";
-		repo = "vhd2vl";
-		rev = "master";
-		hash = "sha256-Fmlnts7Oei2ApO+ocObA277/C/HQqpEYkmgkQuMVap8=";
-	};
+	inherit src version;
 
 	buildInputs = [ flex bison (if isDerivation iverilog then iverilog else verilog) ];
 

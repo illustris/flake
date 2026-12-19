@@ -1,7 +1,8 @@
 {
 	lib,
 	stdenv,
-	fetchFromGitHub,
+	src,
+	version,
 	hyprland,
 	pkg-config,
 	...
@@ -9,14 +10,7 @@
 
 stdenv.mkDerivation {
 	pname = "hyprWorkspaceLayouts";
-	version = "0-unstable-2025-01-14";
-
-	src = fetchFromGitHub {
-		owner = "zakk4223";
-		repo = "hyprworkspacelayouts";
-		rev = "e44a2dbaa5a8b7d116dd284bc28f39a9067a2cbc";
-		hash = "sha256-kUUPeijIxnS7LZzz24r2vw5Ghiz0XJwUXGovZpgajCo=";
-	};
+	inherit src version;
 
 	patches = [
 		./add-getlayout.patch

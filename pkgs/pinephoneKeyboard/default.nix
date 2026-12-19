@@ -1,14 +1,8 @@
-{ stdenv, lib, fetchgit, php, ... }:
+{ stdenv, lib, src, version, php, ... }:
 with lib;
 stdenv.mkDerivation rec {
 	pname = "pinephone-keyboard";
-
-	version = "1.2";
-
-	src = fetchgit {
-		url = "https://megous.com/git/pinephone-keyboard";
-		hash = "sha256-iTeFXeDe7jog2QEgKBCoX2dht5W8lzfiVryP2nmWpf0=";
-	};
+	inherit src version;
 
 	buildInputs = [ php ];
 

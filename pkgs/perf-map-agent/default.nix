@@ -1,16 +1,8 @@
-{ stdenv, lib, fetchFromGitHub, cmake, jdk, flamegraph, makeWrapper, ... }:
+{ stdenv, lib, src, version, cmake, jdk, flamegraph, makeWrapper, ... }:
 with lib;
 stdenv.mkDerivation rec {
 	name = "perf-map-agent";
-
-	version = "unstable-2018-10-22";
-
-	src = fetchFromGitHub {
-		owner = "jvm-profiling-tools";
-		repo = "perf-map-agent";
-		rev = "master";
-		hash = "sha256-j+kB2gy0h9gFNCvgLNHBgiSuJJeJfgzud/Mmv+iaG4Y=";
-	};
+	inherit src version;
 
 	nativeBuildInputs = [ cmake makeWrapper ];
 	propagatedBuildInputs = [ jdk ];

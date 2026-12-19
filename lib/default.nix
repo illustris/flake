@@ -144,6 +144,14 @@ rec {
 	# dirs ../pkgs => [ "btop-static" "oss-cad-suite-bin" "vhd2vl" "vpnpass" ]
 	dirs = right attrNames (filterAttrs (n: v: v == "directory" && !hasPrefix "." n)) builtins.readDir;
 
+	# Keep package versions in sync with the source revision in flake.lock.
+	sourceArgs = src: let
+		date = src.lastModifiedDate;
+	in {
+		inherit src;
+		version = "0-unstable-${substring 0 4 date}-${substring 4 2 date}-${substring 6 2 date}";
+	};
+
 	# Takes a prefix, a list of targets, and a generator function; returns an attrset of targets
 	# The generator function must accept an attrset of kwargs forwarded from mapCluster, an index,
 	# and one element of the "targets" list

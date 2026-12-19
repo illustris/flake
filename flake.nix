@@ -13,6 +13,38 @@
 			url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
 			inputs.nixpkgs.follows = "nixpkgs";
 		};
+		dwm = {
+			url = "github:illustris/dwm/dev";
+			flake = false;
+		};
+		st = {
+			url = "github:illustris/st";
+			flake = false;
+		};
+		hyprland-workspace-layouts = {
+			url = "github:zakk4223/hyprworkspacelayouts";
+			flake = false;
+		};
+		perf-map-agent = {
+			url = "github:jvm-profiling-tools/perf-map-agent";
+			flake = false;
+		};
+		pinephoneKeyboard = {
+			url = "git+https://xff.cz/git/pinephone-keyboard";
+			flake = false;
+		};
+		proxmove = {
+			url = "github:ossobv/proxmove";
+			flake = false;
+		};
+		token2-fido-bridge = {
+			url = "github:token2/token2-fido-bridge";
+			flake = false;
+		};
+		vhd2vl = {
+			url = "github:ldoolitt/vhd2vl";
+			flake = false;
+		};
 		# mango = {
 		# 	url = "github:DreamMaoMao/mangowc";
 		# 	inputs.nixpkgs.follows = "nixpkgs";
@@ -34,7 +66,10 @@
 			pkgs = pkgsForSystem system;
 		in {
 			inherit (pkgs) dwm st;
-		} // (import ./pkgs {inherit pkgs system;}));
+		} // (import ./pkgs {
+			inherit pkgs system;
+			inherit (self) inputs;
+		}));
 
 		nixosModules = import ./modules {
 			lib = nixpkgs.lib // self.lib;

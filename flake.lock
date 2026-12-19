@@ -16,6 +16,23 @@
         "type": "github"
       }
     },
+    "dwm": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1740393783,
+        "narHash": "sha256-UHt9Otd7CQ6PyNECES4c+avRB005M8LSRCPtwOOKiPg=",
+        "owner": "illustris",
+        "repo": "dwm",
+        "rev": "3a1972ead4dfc4ee5cdd8251fdbdae4ede756609",
+        "type": "github"
+      },
+      "original": {
+        "owner": "illustris",
+        "ref": "dev",
+        "repo": "dwm",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -58,6 +75,22 @@
         "type": "github"
       }
     },
+    "hyprland-workspace-layouts": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1758681770,
+        "narHash": "sha256-kUUPeijIxnS7LZzz24r2vw5Ghiz0XJwUXGovZpgajCo=",
+        "owner": "zakk4223",
+        "repo": "hyprworkspacelayouts",
+        "rev": "e44a2dbaa5a8b7d116dd284bc28f39a9067a2cbc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zakk4223",
+        "repo": "hyprworkspacelayouts",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -74,12 +107,116 @@
         "type": "github"
       }
     },
+    "perf-map-agent": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1540214649,
+        "narHash": "sha256-j+kB2gy0h9gFNCvgLNHBgiSuJJeJfgzud/Mmv+iaG4Y=",
+        "owner": "jvm-profiling-tools",
+        "repo": "perf-map-agent",
+        "rev": "d9843a011f76c4edf5f3d7fe84dd513bc6422686",
+        "type": "github"
+      },
+      "original": {
+        "owner": "jvm-profiling-tools",
+        "repo": "perf-map-agent",
+        "type": "github"
+      }
+    },
+    "pinephoneKeyboard": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1658955735,
+        "narHash": "sha256-iTeFXeDe7jog2QEgKBCoX2dht5W8lzfiVryP2nmWpf0=",
+        "ref": "refs/heads/master",
+        "rev": "693cf5ae861182e814b86d8b24df1b77b2512cd0",
+        "revCount": 97,
+        "type": "git",
+        "url": "https://xff.cz/git/pinephone-keyboard"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://xff.cz/git/pinephone-keyboard"
+      }
+    },
+    "proxmove": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1663766594,
+        "narHash": "sha256-8xzsmQsogoMrdpf8+mVZRWPGQt9BO0dBT0aKt7ygUe4=",
+        "owner": "ossobv",
+        "repo": "proxmove",
+        "rev": "06d32f5ff56c69ba577c9c0466eaa6d94998aa68",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ossobv",
+        "repo": "proxmove",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
         "bend-mode": "bend-mode",
+        "dwm": "dwm",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
-        "nixpkgs": "nixpkgs"
+        "hyprland-workspace-layouts": "hyprland-workspace-layouts",
+        "nixpkgs": "nixpkgs",
+        "perf-map-agent": "perf-map-agent",
+        "pinephoneKeyboard": "pinephoneKeyboard",
+        "proxmove": "proxmove",
+        "st": "st",
+        "token2-fido-bridge": "token2-fido-bridge",
+        "vhd2vl": "vhd2vl"
+      }
+    },
+    "st": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1684214522,
+        "narHash": "sha256-KLh4yGSq7pf6F+mWZvH6slN+Qa1/LkjWbhFTxQ2vYng=",
+        "owner": "illustris",
+        "repo": "st",
+        "rev": "fa363487355fe0b27d82e7247577802ac66e4b0f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "illustris",
+        "repo": "st",
+        "type": "github"
+      }
+    },
+    "token2-fido-bridge": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791878273,
+        "narHash": "sha256-1Csl1bU5vdzNFbJKEXfAG3BVGhaPbZBvdoGDQ477omc=",
+        "owner": "token2",
+        "repo": "token2-fido-bridge",
+        "rev": "408cf5419d80047147103cd6de85c204f23d6557",
+        "type": "github"
+      },
+      "original": {
+        "owner": "token2",
+        "repo": "token2-fido-bridge",
+        "type": "github"
+      }
+    },
+    "vhd2vl": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1535823813,
+        "narHash": "sha256-Fmlnts7Oei2ApO+ocObA277/C/HQqpEYkmgkQuMVap8=",
+        "owner": "ldoolitt",
+        "repo": "vhd2vl",
+        "rev": "37e3143395ce4e7d2f2e301e12a538caf52b983c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ldoolitt",
+        "repo": "vhd2vl",
+        "type": "github"
       }
     }
   },
