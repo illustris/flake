@@ -75,22 +75,6 @@
         "type": "github"
       }
     },
-    "hyprland-workspace-layouts": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1771715236,
-        "narHash": "sha256-+xtlpMZYQ+ScVXeNn6whkFygsRwCMbsEn3XK+aSyGgs=",
-        "owner": "zakk4223",
-        "repo": "hyprworkspacelayouts",
-        "rev": "d1d943209a6fe13ba4107d172179774748bea0fc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "zakk4223",
-        "repo": "hyprworkspacelayouts",
-        "type": "github"
-      }
-    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -161,7 +145,6 @@
         "dwm": "dwm",
         "firefox-addons": "firefox-addons",
         "home-manager": "home-manager",
-        "hyprland-workspace-layouts": "hyprland-workspace-layouts",
         "nixpkgs": "nixpkgs",
         "perf-map-agent": "perf-map-agent",
         "pinephoneKeyboard": "pinephoneKeyboard",

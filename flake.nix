@@ -21,10 +21,6 @@
 			url = "github:illustris/st";
 			flake = false;
 		};
-		hyprland-workspace-layouts = {
-			url = "github:zakk4223/hyprworkspacelayouts";
-			flake = false;
-		};
 		perf-map-agent = {
 			url = "github:jvm-profiling-tools/perf-map-agent";
 			flake = false;
