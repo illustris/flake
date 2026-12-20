@@ -3,6 +3,7 @@
 {
 	home.packages = with pkgs; [
 		flamegraph
+		lazygit
 		ncdu
 		nix-diff
 		nix-index
